@@ -23,6 +23,7 @@
 
 #include "ariadne.hpp"
 #include "evolution/hybrid_graphics.hpp"
+#include "hybrid_paving_drawable.hpp"
 #include "evolution/hybrid_bounded_constraint_set.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
@@ -172,8 +173,8 @@ int main(int argc, const char* argv[])
     HybridAugmentedPaving chain_reach_set_on=chain_reach_set;
     chain_reach_set_on[heating|off].clear();
     // Keep the drawable adapters alive for each plot() call.
-    HybridAugmentedPavingDrawable chain_reach_off_drawable(chain_reach_set_off);
-    HybridAugmentedPavingDrawable chain_reach_on_drawable(chain_reach_set_on);
+    HybridPavingDrawable chain_reach_off_drawable(chain_reach_set_off);
+    HybridPavingDrawable chain_reach_on_drawable(chain_reach_set_on);
     plot("heating-chainreach.png",Axes2d(0.0,C,1.0,ApproximateDouble(dTmin),T,ApproximateDouble(dTmax)), guard_colour, guard, chain_reach_off_colour, chain_reach_off_drawable, chain_reach_on_colour, chain_reach_on_drawable);
     plot("heating-chainreach-off.png",Axes2d(0.0,C,1.0,ApproximateDouble(dTmin),T,ApproximateDouble(dTmax)), guard_colour, guard, chain_reach_off_colour, chain_reach_off_drawable);
     plot("heating-chainreach-on.png",Axes2d(0.0,C,1.0,ApproximateDouble(dTmin),T,ApproximateDouble(dTmax)), guard_colour, guard, chain_reach_on_colour, chain_reach_on_drawable);
