@@ -25,6 +25,7 @@
  */
 
 #include "ariadne.hpp"
+#include "evolution/hybrid_bounded_constraint_set.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
 #include "laser/skin-exposure.hpp"
@@ -41,19 +42,19 @@ int main(int argc, const char* argv[])
     /// Build the Hybrid System
 
     /// Get the automata
-    HybridAutomaton laser_trajectory = getLaserTrajectory();
-    HybridAutomaton exposure = getSkinExposure();
-    HybridAutomaton skin_temperature = getSkinTemperature();
-    HybridAutomaton cutting_depth = getCuttingDepth();
+    ContinuousTimeHybridAutomaton laser_trajectory = getLaserTrajectory();
+    ContinuousTimeHybridAutomaton exposure = getSkinExposure();
+    ContinuousTimeHybridAutomaton skin_temperature = getSkinTemperature();
+    ContinuousTimeHybridAutomaton cutting_depth = getCuttingDepth();
 
-    //CompositeHybridAutomaton laser_system({laser_trajectory,exposure,skin_temperature,cutting_depth});
-    CompositeHybridAutomaton laser_system({laser_trajectory,exposure});
+    //CompositeContinuousTimeHybridAutomaton laser_system({laser_trajectory,exposure,skin_temperature,cutting_depth});
+    CompositeContinuousTimeHybridAutomaton laser_system({laser_trajectory,exposure});
     std::cout << "laser_system:\n" << laser_system << "\n";
 
     // Compute the system evolution
 
-    // Create a GeneralHybridEvolver object
-    GeneralHybridEvolver evolver(laser_system);
+    // Create a HybridContinuousTimeEvolver<ValidatedTag> object
+    HybridContinuousTimeEvolver<ValidatedTag> evolver(laser_system);
 
     // Set the evolution parameters
     evolver.configuration().set_maximum_enclosure_radius(0.5);
@@ -61,13 +62,13 @@ int main(int argc, const char* argv[])
     std::cout << evolver.configuration() << std::endl;
 
     // Declare the type to be used for the system evolution
-    typedef GeneralHybridEvolver::OrbitType OrbitType;
+    typedef HybridContinuousTimeEvolver<ValidatedTag>::OrbitType OrbitType;
 
     StringVariable trajectory_mode("trajectory"), exposure_mode("skin-exposure");
     DiscreteLocation initial_location={trajectory_mode|"scanning",exposure_mode|"far"};
     RealVariable p("p"), z("z"), zi("zi"), T("T"), vx("vx"), x("x");
-    //HybridSet initial_set(initial_location,{p==0,z==0,zi==0,T==37,vx==Real(-0.092_dec),x==Real(0.0033_dec)});
-    HybridSet initial_set(initial_location,{p==0,vx==Real(-0.092_dec),x==Real(0.0033_dec)});
+    //HybridBoundedConstraintSet initial_set(initial_location,{p==0,z==0,zi==0,T==37,vx==Real(-0.092_dec),x==Real(0.0033_dec)});
+    HybridBoundedConstraintSet initial_set(initial_location,{p==0,vx==Real(-0.092_dec),x==Real(0.0033_dec)});
 
     HybridTime evolution_time(0.5_dec,2);
 

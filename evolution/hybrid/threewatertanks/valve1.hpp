@@ -25,7 +25,7 @@
 
 using namespace Ariadne;
 
-inline HybridAutomaton getValve1()
+inline ContinuousTimeHybridAutomaton getValve1()
 {
 
     // Declare some constants. Note that system parameters should be given as variables.
@@ -40,7 +40,7 @@ inline HybridAutomaton getValve1()
     DiscreteEvent e_can_close("can_close1");
 
     StringVariable valve("valve1");
-    HybridAutomaton automaton(valve.name());
+    ContinuousTimeHybridAutomaton automaton(valve.name());
 
     // Declare the values the valve can variable can have
     DiscreteLocation closed(valve|"closed1");
@@ -50,10 +50,10 @@ inline HybridAutomaton getValve1()
 
     // Since aperture is a known constant when the valve is open or closed,
     // specify aperture by an algebraic equation.
-    automaton.new_mode(closed,{let(aperture)=0});
-    automaton.new_mode(opened,{let(aperture)=1});
-    automaton.new_mode(opening,{dot(aperture)=+1/T});
-    automaton.new_mode(closing,{dot(aperture)=-1/T});
+    automaton.new_mode(closed,List<RealAssignment>{let(aperture)=0});
+    automaton.new_mode(opened,List<RealAssignment>{let(aperture)=1});
+    automaton.new_mode(opening,List<DottedRealAssignment>{dot(aperture)=+1/T});
+    automaton.new_mode(closing,List<DottedRealAssignment>{dot(aperture)=-1/T});
 
     automaton.new_transition(opening,e_idle,opened,aperture>=1.0_dec,EventKind::URGENT);
     automaton.new_transition(closing,e_idle,closed,aperture<=0.0_dec,EventKind::URGENT);

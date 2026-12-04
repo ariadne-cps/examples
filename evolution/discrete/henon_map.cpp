@@ -34,7 +34,7 @@ int main(int argc, const char* argv[])
     // The Henon map \f$(x,y)\mapsto(a-x^2+by,x)
     Real a=Decimal(1.3), b=Decimal(0.3);
     RealVariable x("x"), y("y");
-    IteratedMap henon({next(x)=a-x*x+b*y,next(y)=x});
+    DifferenceAlgebraicEquation henon({next(x)=a-x*x+b*y,next(y)=x});
     LOGGING_PRINTLN_VAR(henon);
 
     // Compute a fixed point
@@ -45,9 +45,9 @@ int main(int argc, const char* argv[])
     LabelledSet<Point<FloatDPBounds>> labelled_fixed_point(henon.state_space(),fixed_point);
 
     // Set up the evaluators
-    IteratedMapEvolver evolver(henon);
-    typedef IteratedMapEvolver::EnclosureType EnclosureType;
-    ReachabilityAnalyser<IteratedMap> analyser(evolver);
+    DiscreteTimeEvolver<ValidatedTag> evolver(henon);
+    typedef DiscreteTimeEvolver<ValidatedTag>::EnclosureType EnclosureType;
+    ReachabilityAnalyser<DifferenceAlgebraicEquation> analyser(evolver);
     analyser.configuration().set_bounding_domain(ExactBoxType({{-4,4},{-4,4}}));
     analyser.configuration().set_maximum_grid_fineness(5);
 

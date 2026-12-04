@@ -25,7 +25,7 @@
 
 using namespace Ariadne;
 
-inline HybridAutomaton getValve()
+inline ContinuousTimeHybridAutomaton getValve()
 {
 
     // Declare some constants. Note that system parameters should be given as variables.
@@ -48,7 +48,7 @@ inline HybridAutomaton getValve()
     DiscreteEvent must_start_towards2("must_start_towards2");
 
     StringVariable valve("valve");
-    HybridAutomaton automaton(valve.name());
+    ContinuousTimeHybridAutomaton automaton(valve.name());
 
     // Declare the values the valve can variable can have
     DiscreteLocation fully1(valve|"fully1");
@@ -58,11 +58,11 @@ inline HybridAutomaton getValve()
 
     // Since aperture is a known constant when the valve is open or closed,
     // specify aperture by an algebraic equation.
-    automaton.new_mode(fully1,{let(aperture1)=+1.0_decimal,let(aperture2)=0.0_decimal});
-    automaton.new_mode(fully2,{let(aperture1)=0.0_decimal,let(aperture2)=+1.0_decimal});
+    automaton.new_mode(fully1,List<RealAssignment>{let(aperture1)=+1.0_decimal,let(aperture2)=0.0_decimal});
+    automaton.new_mode(fully2,List<RealAssignment>{let(aperture1)=0.0_decimal,let(aperture2)=+1.0_decimal});
     // Specify the differential equation for how the valve opens/closes.
-    automaton.new_mode(towards1,{dot(aperture1)=+1/T,dot(aperture2)=-1/T});
-    automaton.new_mode(towards2,{dot(aperture1)=-1/T,dot(aperture2)=+1/T});
+    automaton.new_mode(towards1,List<DottedRealAssignment>{dot(aperture1)=+1/T,dot(aperture2)=-1/T});
+    automaton.new_mode(towards2,List<DottedRealAssignment>{dot(aperture1)=-1/T,dot(aperture2)=+1/T});
 
     // Specify the invariants valid in each mode. Note that every invariant
     // must have an action label. This is used internally, for example, to

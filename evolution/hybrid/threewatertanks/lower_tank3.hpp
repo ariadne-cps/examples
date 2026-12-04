@@ -25,7 +25,7 @@
 
 using namespace Ariadne;
 
-inline HybridAutomaton getTank3()
+inline ContinuousTimeHybridAutomaton getTank3()
 {
     RealConstant lambda("lambda",0.07_decimal);
     RealConstant rate("rate",0.5_decimal);
@@ -36,7 +36,7 @@ inline HybridAutomaton getTank3()
     RealVariable height3("height3");
 
     // Create the tank object
-    HybridAutomaton tank3("tank3");
+    ContinuousTimeHybridAutomaton tank3("tank3");
 
     // Declare a trivial discrete location.
     DiscreteLocation draining;
@@ -44,7 +44,7 @@ inline HybridAutomaton getTank3()
     // The water level is always given by the same dynamic
     // The inflow is controlled by the valve aperture, the outflow depends on the
     // pressure, which is proportional to the water height.
-    tank3.new_mode(draining,{dot(height3)=-lambda*height3+rate*(aperture3/2)*(height2+height1)});
+    tank3.new_mode(draining,List<DottedRealAssignment>{dot(height3)=-lambda*height3+rate*(aperture3/2)*(height2+height1)});
 
     return tank3;
 }

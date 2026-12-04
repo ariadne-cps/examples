@@ -37,9 +37,9 @@ int main(int argc, const char* argv[])
     RealConstant mu("mu",1);
     RealVariable x("x"), y("y");
 
-    VectorField dynamics({dot(x)=y, dot(y)= mu*y*(1-sqr(x))-x});
+    OrdinaryDifferentialAlgebraicEquation dynamics({dot(x)=y, dot(y)= mu*y*(1-sqr(x))-x});
 
-    VectorFieldSimulator simulator(dynamics);
+    ContinuousTimeEvolver<ApproximateTag> simulator(dynamics);
     simulator.configuration().set_step_size(0.02);
 
     StepMaximumError max_err=1e-6;
@@ -47,7 +47,7 @@ int main(int argc, const char* argv[])
     PreconditionedGradedTaylorSeriesIntegrator integrator(max_err);
     integrator.set_preconditioning(TaylorSeriesPreconditioning::QR);
 
-    VectorFieldEvolver evolver(dynamics,integrator);
+    ContinuousTimeEvolver<ValidatedTag> evolver(dynamics,integrator);
     evolver.configuration().set_maximum_enclosure_radius(1.0);
     evolver.configuration().set_maximum_step_size(0.02);
     evolver.configuration().set_maximum_spacial_error(1e-6);

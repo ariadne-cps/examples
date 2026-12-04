@@ -22,6 +22,8 @@
  */
 
 #include "ariadne.hpp"
+#include "evolution/hybrid_graphics.hpp"
+#include "evolution/hybrid_bounded_constraint_set.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
@@ -62,9 +64,9 @@ int main(int argc, const char* argv[])
     TimeVariable t;
 
     // Create the heater subsystem
-    HybridAutomaton heater;
-    heater.new_mode( heating|on, {dot(T)=P+K*(Tav-Tamp*cos(2*pi*C)-T)} );
-    heater.new_mode( heating|off, {dot(T)=K*(Tav-Tamp*cos(2*pi*C)-T)} );
+    ContinuousTimeHybridAutomaton heater;
+    heater.new_mode( heating|on, List<DottedRealAssignment>{dot(T)=P+K*(Tav-Tamp*cos(2*pi*C)-T)} );
+    heater.new_mode( heating|off, List<DottedRealAssignment>{dot(T)=K*(Tav-Tamp*cos(2*pi*C)-T)} );
     heater.new_invariant( heating|off, T>=Ton_lower, must_switch_on );
     heater.new_transition( heating|off, switch_on, heating|on, {next(T)=T}, T<=Ton_upper, EventKind::PERMISSIVE );
     // Comment out above two lines and uncomment the line below to make the switch_on transition urgent
@@ -72,11 +74,11 @@ int main(int argc, const char* argv[])
     heater.new_transition( heating|on, switch_off, heating|off, {next(T)=T}, T>=Toff, EventKind::URGENT );
 
     // Create the clock subsystem
-    HybridAutomaton clock;
-    clock.new_mode( {dot(C)=1} );
+    ContinuousTimeHybridAutomaton clock;
+    clock.new_mode( List<DottedRealAssignment>{dot(C)=1} );
     clock.new_transition( midnight, next(C)=0, C>=1, EventKind::URGENT );
 
-    CompositeHybridAutomaton heating_system({clock,heater});
+    CompositeContinuousTimeHybridAutomaton heating_system({clock,heater});
     LOGGING_PRINTLN_VAR(heating_system);
 
     // Create the analyser classes
@@ -87,8 +89,8 @@ int main(int argc, const char* argv[])
     TaylorPicardIntegrator picard_integrator(1e-5);
     IntervalNewtonSolver solver(1e-12,8);
 
-    // Create a GeneralHybridEvolver object
-    GeneralHybridEvolver evolver(heating_system);
+    // Create a HybridContinuousTimeEvolver<ValidatedTag> object
+    HybridContinuousTimeEvolver<ValidatedTag> evolver(heating_system);
     evolver.set_solver(solver);
 
     // Set the evolution parameters
@@ -114,7 +116,7 @@ int main(int argc, const char* argv[])
     // Set the initial set.
     Dyadic r=exp2(-10); Dyadic Ti=16.25_dy;
     Real Tinitmin(Ti+r); Real Tinitmax(Ti+3*r); Real Cinitmin(0+r); Real Cinitmax(0+3*r); // Tinit=16.0;
-    HybridSet initial_set(heating|off, {Tinitmin<=T<=Tinitmax,Cinitmin<=C<=Cinitmax} );
+    HybridBoundedConstraintSet initial_set(heating|off, {Tinitmin<=T<=Tinitmax,Cinitmin<=C<=Cinitmax} );
     LOGGING_PRINTLN_VAR(initial_set);
     // Compute the initial set as a validated enclosure.
     HybridEnclosure initial_enclosure = evolver.enclosure(initial_set);

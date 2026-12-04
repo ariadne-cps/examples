@@ -26,7 +26,7 @@
 
 using namespace Ariadne;
 
-inline HybridAutomaton getValve()
+inline ContinuousTimeHybridAutomaton getValve()
 {
     // Declare some constants.
     RealConstant K("K",2.0_decimal); // Gain of the proportional controller
@@ -45,7 +45,7 @@ inline HybridAutomaton getValve()
     StringVariable valve("valve");
 
     // Create the valve automaton
-    HybridAutomaton automaton(valve.name());
+    ContinuousTimeHybridAutomaton automaton(valve.name());
 
     // Declare the locations for the valve automaton
     DiscreteLocation opened(valve|"opened");
@@ -54,10 +54,10 @@ inline HybridAutomaton getValve()
 
     // Since aperture is a known constant when the valve is open or closed,
     // specify aperture by an algebraic equation
-    automaton.new_mode(opened,{let(aperture)=1});
-    automaton.new_mode(closed,{let(aperture)=0});
+    automaton.new_mode(opened,List<RealAssignment>{let(aperture)=1});
+    automaton.new_mode(closed,List<RealAssignment>{let(aperture)=0});
     // Specify the differential equation for when the proportional control is in effect
-    automaton.new_mode(modulated,{let(aperture)=K*(Ref-height)});
+    automaton.new_mode(modulated,List<RealAssignment>{let(aperture)=K*(Ref-height)});
 
     // Define the transitions
     automaton.new_transition(modulated,finished_opening,closed,K*(Ref-height)<=0,EventKind::URGENT);

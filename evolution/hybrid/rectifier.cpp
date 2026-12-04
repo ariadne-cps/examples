@@ -22,6 +22,8 @@
  */
 
 #include "ariadne.hpp"
+#include "evolution/hybrid_graphics.hpp"
+#include "evolution/hybrid_bounded_constraint_set.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
@@ -59,8 +61,8 @@ int main(int argc, const char* argv[])
 
     /// Build the Hybrid System
 
-    /// Create a HybridAutomaton object
-    HybridAutomaton rectifier_automaton("rectifier_automaton");
+    /// Create a ContinuousTimeHybridAutomaton object
+    ContinuousTimeHybridAutomaton rectifier_automaton("rectifier_automaton");
 
     // Create the coordinates
     RealVariable t("t"); // Time
@@ -155,8 +157,8 @@ int main(int argc, const char* argv[])
 
     /// Compute the system evolution
 
-    /// Create a GeneralHybridEvolver object
-    GeneralHybridEvolver evolver(rectifier_automaton);
+    /// Create a HybridContinuousTimeEvolver<ValidatedTag> object
+    HybridContinuousTimeEvolver<ValidatedTag> evolver(rectifier_automaton);
 
     /// Set the evolution parameters
     evolver.configuration().set_maximum_enclosure_radius(MAX_ENCL_RADIUS);
@@ -165,12 +167,12 @@ int main(int argc, const char* argv[])
     LOGGING_PRINTLN_VAR(evolver.configuration());
 
     // Declare the type to be used for the system evolution
-    typedef GeneralHybridEvolver::OrbitType OrbitType;
+    typedef HybridContinuousTimeEvolver<ValidatedTag>::OrbitType OrbitType;
 
     LOGGING_PRINTLN("Computing evolution...");
 
     RealVariablesBox initial_box({t==0, vi==0, vo==Real(0.8_dec)*parameters[0]});
-    HybridSet initial_set(offoff,initial_box);
+    HybridBoundedConstraintSet initial_set(offoff,initial_box);
 
     LOGGING_PRINTLN(initial_set);
 

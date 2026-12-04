@@ -31,7 +31,7 @@
 
 namespace Ariadne {
 
-HybridAutomaton getSkinTemperature()
+ContinuousTimeHybridAutomaton getSkinTemperature()
 {
     /// Parameters
 	RealConstant lambda("lambda",6825.5643_dec);
@@ -41,9 +41,9 @@ HybridAutomaton getSkinTemperature()
 
     /// Build the Hybrid System
 
-    /// Create a HybridAutomaton object
+    /// Create a ContinuousTimeHybridAutomaton object
 	StringVariable temperature_mode("skin-T");
-	HybridAutomaton automaton(temperature_mode.name());
+	ContinuousTimeHybridAutomaton automaton(temperature_mode.name());
 
     /// Create the discrete states
 	DiscreteLocation varying(temperature_mode|"varying");
@@ -56,8 +56,8 @@ HybridAutomaton getSkinTemperature()
     DiscreteEvent start_evaporating("start_evaporating");
     DiscreteEvent stop_evaporating("stop_evaporating");
 
-    automaton.new_mode(varying,{dot(T)=mu*p - lambda*(T-T0)});
-	automaton.new_mode(evaporating,{dot(T)=0});
+    automaton.new_mode(varying,List<DottedRealAssignment>{dot(T)=mu*p - lambda*(T-T0)});
+	automaton.new_mode(evaporating,List<DottedRealAssignment>{dot(T)=0});
 
 	automaton.new_transition(varying,start_evaporating,evaporating,{next(T)=Tevap},T>=Tevap,EventKind::URGENT);
 	automaton.new_transition(evaporating,stop_evaporating,varying);

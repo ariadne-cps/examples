@@ -22,6 +22,8 @@
  */
 
 #include "ariadne.hpp"
+#include "evolution/hybrid_graphics.hpp"
+#include "evolution/hybrid_bounded_constraint_set.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
@@ -42,30 +44,30 @@ int main(int argc, const char* argv[])
     StringConstant closed("closed");
 
     // Get the automata and compose them
-    HybridAutomaton tank_automaton = getTank();
-    HybridAutomaton valve_automaton = getValve();
-    CompositeHybridAutomaton watertank_system({tank_automaton,valve_automaton});
+    ContinuousTimeHybridAutomaton tank_automaton = getTank();
+    ContinuousTimeHybridAutomaton valve_automaton = getValve();
+    CompositeContinuousTimeHybridAutomaton watertank_system({tank_automaton,valve_automaton});
 
     // Print the system description on the command line
     LOGGING_PRINTLN_VAR(watertank_system)
 
     // Compute the system evolution
 
-    // Create a GeneralHybridEvolver object
-    GeneralHybridEvolver evolver(watertank_system);
+    // Create a HybridContinuousTimeEvolver<ValidatedTag> object
+    HybridContinuousTimeEvolver<ValidatedTag> evolver(watertank_system);
     // Set the evolution parameters
     evolver.configuration().set_maximum_enclosure_radius(3.05); // The maximum size of an evolved set before early termination
     evolver.configuration().set_maximum_step_size(0.25); // The maximum value that can be used as a time step for integration
 
     // Declare the type to be used for the system evolution
-    typedef GeneralHybridEvolver::OrbitType OrbitType;
+    typedef HybridContinuousTimeEvolver<ValidatedTag>::OrbitType OrbitType;
 
     LOGGING_PRINTLN("Computing evolution...")
 
     // Define the initial set, by supplying the location as a list of locations for each composed automata, and
     // the continuous set as a list of variable assignments for each variable controlled on that location
     // (the assignment can be either a singleton value using the == symbol or an interval using the <= symbols)
-    HybridSet initial_set({valve|opened},{height==0});
+    HybridBoundedConstraintSet initial_set(DiscreteLocation{valve|opened},{height==0});
     // Define the evolution time: continuous time and maximum number of transitions
     HybridTime evolution_time(80.0_x,5);
     // Compute the orbit using upper semantics

@@ -25,7 +25,7 @@
 
 using namespace Ariadne;
 
-inline HybridAutomaton getController2()
+inline ContinuousTimeHybridAutomaton getController2()
 {
 
     // Declare some constants. Note that system parameters should be given as variables.
@@ -44,7 +44,7 @@ inline HybridAutomaton getController2()
 
     StringVariable controller2("controller2");
 
-    HybridAutomaton controller(controller2.name());
+    ContinuousTimeHybridAutomaton controller(controller2.name());
 
     // Declare the values the valve can have
     DiscreteLocation rising(controller2|"rising2");

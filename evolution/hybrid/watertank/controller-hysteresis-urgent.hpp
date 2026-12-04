@@ -26,7 +26,7 @@
 
 using namespace Ariadne;
 
-HybridAutomaton getController()
+ContinuousTimeHybridAutomaton getController()
 {
     // Declare some constants. Note that system parameters should be given as variables.
     RealConstant hmin("hmin",5.75_decimal);
@@ -43,7 +43,7 @@ HybridAutomaton getController()
     StringVariable controller("controller");
 
     // Create the controller automaton
-    HybridAutomaton automaton(controller.name());
+    ContinuousTimeHybridAutomaton automaton(controller.name());
 
     // Declare the locations for the controller
     DiscreteLocation rising(controller|"rising");

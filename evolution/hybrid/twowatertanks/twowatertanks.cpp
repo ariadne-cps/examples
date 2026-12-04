@@ -22,6 +22,8 @@
  */
 
 #include "ariadne.hpp"
+#include "evolution/hybrid_graphics.hpp"
+#include "evolution/hybrid_bounded_constraint_set.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 #include "tank1.hpp"
 #include "tank2.hpp"
@@ -46,25 +48,25 @@ Int main(Int argc, const char* argv[])
     StringConstant fully2("fully2");
     StringConstant towards2("towards2");
 
-    HybridAutomaton tank1_automaton = getTank1();
-    HybridAutomaton tank2_automaton = getTank2();
-    HybridAutomaton valve_automaton = getValve();
-    CompositeHybridAutomaton twowatertanks_system({tank1_automaton,tank2_automaton,valve_automaton});
+    ContinuousTimeHybridAutomaton tank1_automaton = getTank1();
+    ContinuousTimeHybridAutomaton tank2_automaton = getTank2();
+    ContinuousTimeHybridAutomaton valve_automaton = getValve();
+    CompositeContinuousTimeHybridAutomaton twowatertanks_system({tank1_automaton,tank2_automaton,valve_automaton});
 
     cout << twowatertanks_system << endl;
 
-    // Create a GeneralHybridEvolver object
-    GeneralHybridEvolver evolver(twowatertanks_system);
+    // Create a HybridContinuousTimeEvolver<ValidatedTag> object
+    HybridContinuousTimeEvolver<ValidatedTag> evolver(twowatertanks_system);
 
     // Set the evolution parameters
     evolver.configuration().set_maximum_enclosure_radius(3.05);
     evolver.configuration().set_maximum_step_size(1.0);
 
     // Declare the type to be used for the system evolution
-    typedef GeneralHybridEvolver::OrbitType OrbitType;
+    typedef HybridContinuousTimeEvolver<ValidatedTag>::OrbitType OrbitType;
 
     std::cout << "Computing evolution... " << std::flush;
-    HybridSet initial_set({valve|fully1},{height1==2,height2==4});
+    HybridBoundedConstraintSet initial_set(DiscreteLocation{valve|fully1},{height1==2,height2==4});
     HybridTime evolution_time(200.0_x,16);
     OrbitType orbit = evolver.orbit(initial_set,evolution_time,Semantics::UPPER);
     std::cout << "done." << std::endl;

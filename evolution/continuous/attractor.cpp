@@ -33,7 +33,7 @@ int main(int argc, const char* argv[])
     if (not DrawingCommandLineInterface().acquire(argc, argv)) return -1;
 
     RealVariable x("x"), y("y");
-    VectorField system = {{dot(x)=2*x-x*y,dot(y)=2*x*x-y}};
+    OrdinaryDifferentialAlgebraicEquation system(List<DottedRealAssignment>{dot(x)=2*x-x*y,dot(y)=2*x*x-y});
     RealExpressionBoundedConstraintSet initial_set = {{0.9_dec<=x<=1,-2.2_dec<=y<=-2},{sqr(x)+sqr(y+2)<=1}};
     RealExpressionBoundedConstraintSet safe_set = {{-1<=x<=4,-4<=y<=6},{sqr(x-2)+sqr(y-1)<=22}};
     LOGGING_PRINTLN_VAR(system);
@@ -49,9 +49,9 @@ int main(int argc, const char* argv[])
 
     Stopwatch<Microseconds> sw;
 
-    VectorFieldSimulator simulator(system);
+    ContinuousTimeEvolver<ApproximateTag> simulator(system);
     simulator.configuration().set_step_size(0.1);
-    simulator.configuration().set_num_subdivisions(6);
+    simulator.configuration().set_sampling_counts(SamplingCounts{{x, 6u}, {y, 6u}});
     LOGGING_PRINTLN("Simulating...");
     auto orbit = simulator.orbit(initial_set,evolution_time);
     sw.click();
@@ -62,7 +62,7 @@ int main(int argc, const char* argv[])
 
     AffineIntegrator affine_integrator(2,1);
     LOGGING_PRINTLN("Evolving with affine integrator...");
-    VectorFieldEvolver affine_evolver(system,affine_integrator);
+    ContinuousTimeEvolver<ValidatedTag> affine_evolver(system,affine_integrator);
     affine_evolver.configuration().set_maximum_step_size(0.1);
     sw.restart();
     auto affine_evolver_orbit = affine_evolver.orbit(initial_set,evolution_time,Semantics::UPPER);
@@ -74,7 +74,7 @@ int main(int argc, const char* argv[])
 
     GradedTaylorSeriesIntegrator nonlinear_integrator(0.001);
     LOGGING_PRINTLN("Evolving with nonlinear integrator...");
-    VectorFieldEvolver nonlinear_evolver(system,nonlinear_integrator);
+    ContinuousTimeEvolver<ValidatedTag> nonlinear_evolver(system,nonlinear_integrator);
     nonlinear_evolver.configuration().set_maximum_step_size(0.1);
     sw.restart();
     auto nonlinear_evolver_orbit = nonlinear_evolver.orbit(initial_set,evolution_time,Semantics::UPPER);

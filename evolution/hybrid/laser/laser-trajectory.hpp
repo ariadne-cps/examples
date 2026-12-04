@@ -31,13 +31,13 @@
 
 namespace Ariadne {
 
-HybridAutomaton getLaserTrajectory()
+ContinuousTimeHybridAutomaton getLaserTrajectory()
 {
     /// Build the Hybrid System
 
-    /// Create a HybridAutomaton object
+    /// Create a ContinuousTimeHybridAutomaton object
 	StringVariable trajectory_mode("trajectory");
-	HybridAutomaton automaton(trajectory_mode.name());
+	ContinuousTimeHybridAutomaton automaton(trajectory_mode.name());
 
     // Parameters
     RealConstant velocity("velocity",0.092_dec); // Velocity in modulus
@@ -55,7 +55,7 @@ HybridAutomaton getLaserTrajectory()
     DiscreteEvent switch_left("switch_left");
     DiscreteEvent switch_right("switch_right");
 
-	automaton.new_mode(scanning, {dot(x)=vx,dot(vx)=0});
+	automaton.new_mode(scanning, List<DottedRealAssignment>{dot(x)=vx,dot(vx)=0});
 
 	automaton.new_guard(scanning,switch_right,x<=0,EventKind::IMPACT);
 	automaton.new_update(scanning,switch_right,scanning,{next(x)=0,next(vx)=velocity});

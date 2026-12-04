@@ -26,7 +26,7 @@
 
 using namespace Ariadne;
 
-inline HybridAutomaton getValve()
+inline ContinuousTimeHybridAutomaton getValve()
 {
 
     // Declare some constants. Note that system parameters should be given as variables.
@@ -46,7 +46,7 @@ inline HybridAutomaton getValve()
     StringVariable valve("valve");
 
     // Create the valve automaton
-    HybridAutomaton automaton(valve.name());
+    ContinuousTimeHybridAutomaton automaton(valve.name());
 
     // Declare the values the valve variable can have
     DiscreteLocation opening(valve|"opening");
@@ -55,11 +55,11 @@ inline HybridAutomaton getValve()
     DiscreteLocation closing(valve|"closing");
 
     // Define the algebraic equations for the opened/closed locations.
-    automaton.new_mode(opened,{let(aperture)=1});
-    automaton.new_mode(closed,{let(aperture)=0});
+    automaton.new_mode(opened,List<RealAssignment>{let(aperture)=1});
+    automaton.new_mode(closed,List<RealAssignment>{let(aperture)=0});
     // Define the differential equations for the opening/closing locations.
-    automaton.new_mode(opening,{dot(aperture)=+1/T});
-    automaton.new_mode(closing,{dot(aperture)=-1/T});
+    automaton.new_mode(opening,List<DottedRealAssignment>{dot(aperture)=+1/T});
+    automaton.new_mode(closing,List<DottedRealAssignment>{dot(aperture)=-1/T});
 
     // Define the transitions: source location, event and target location;
     // then a mix of reset, guard and even kind can be present; if the event kind

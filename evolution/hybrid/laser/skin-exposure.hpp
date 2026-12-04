@@ -31,7 +31,7 @@
 
 namespace Ariadne {
 
-HybridAutomaton getSkinExposure()
+ContinuousTimeHybridAutomaton getSkinExposure()
 {
     /// Parameters
 	RealConstant velocity("velocity",0.092_dec);
@@ -40,9 +40,9 @@ HybridAutomaton getSkinExposure()
 
     /// Build the Hybrid System
 
-    /// Create a HybridAutomaton object
+    /// Create a ContinuousTimeHybridAutomaton object
 	StringVariable exposure_mode("skin-exposure");
-	HybridAutomaton automaton(exposure_mode.name());
+	ContinuousTimeHybridAutomaton automaton(exposure_mode.name());
 
     /// Create the discrete states
 	DiscreteLocation close(exposure_mode|"close");
@@ -58,8 +58,8 @@ HybridAutomaton getSkinExposure()
 
 	RealExpression sqr_distance = sqr(x-x0);
 
-	automaton.new_mode(far, {dot(p)=0});
-	automaton.new_mode(close, {dot(p)=-vx*pi/L/L * (x-x0) * sin(Ariadne::pi/L/L * sqr_distance)});
+	automaton.new_mode(far, List<DottedRealAssignment>{dot(p)=0});
+	automaton.new_mode(close, List<DottedRealAssignment>{dot(p)=-vx*pi/L/L * (x-x0) * sin(Ariadne::pi/L/L * sqr_distance)});
 
 	automaton.new_transition(far,comes,close,{next(p)=0},sqr_distance<=L*L,EventKind::URGENT);
 	automaton.new_transition(close,leaves,far,{next(p)=0},sqr_distance>=L*L,EventKind::URGENT);

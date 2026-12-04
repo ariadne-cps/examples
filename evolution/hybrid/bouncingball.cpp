@@ -22,6 +22,8 @@
  */
 
 #include "ariadne.hpp"
+#include "evolution/hybrid_graphics.hpp"
+#include "evolution/hybrid_bounded_constraint_set.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
@@ -30,7 +32,7 @@ int main(int argc, const char* argv[])
 {
     if (not DrawingCommandLineInterface().acquire(argc, argv)) return -1;
 
-    typedef GeneralHybridEvolver GeneralHybridEvolverType;
+    typedef HybridContinuousTimeEvolver<ValidatedTag> GeneralHybridEvolverType;
 
     /// Set the system parameters
     Real a = 0.5_dec;  // Coefficient of restitution
@@ -41,13 +43,13 @@ int main(int argc, const char* argv[])
     RealVariable v("v");
 
     /// Create an automaton object
-    HybridAutomaton ball;
+    ContinuousTimeHybridAutomaton ball;
 
     DiscreteLocation freefall;
     DiscreteEvent bounce("bounce");
 
     /// Build the automaton
-    ball.new_mode(freefall,{dot(x)=v,dot(v)=-g});
+    ball.new_mode(freefall,List<DottedRealAssignment>{dot(x)=v,dot(v)=-g});
     ball.new_guard(freefall,bounce,x<=0,EventKind::IMPACT);
     ball.new_update(freefall,bounce,freefall,{next(x)=x,next(v)=-a*v});
     /// Finished building the automaton
@@ -55,7 +57,7 @@ int main(int argc, const char* argv[])
     LOGGING_PRINTLN("Ball = " << ball)
     /// Compute the system evolution
 
-    /// Create a GeneralHybridEvolver object
+    /// Create a HybridContinuousTimeEvolver<ValidatedTag> object
     GeneralHybridEvolverType evolver(ball);
 
     /// Set the evolution parameters
@@ -64,7 +66,7 @@ int main(int argc, const char* argv[])
     LOGGING_PRINTLN_VAR(evolver.configuration())
 
     Real e =0.0625_dec;
-    HybridSet initial_set(freefall,{2-e<=x<=2+e,-e<=v<=e});
+    HybridBoundedConstraintSet initial_set(freefall,{2-e<=x<=2+e,-e<=v<=e});
     HybridTime evolution_time(1.5_dec,4);
 
     LOGGING_PRINTLN("Computing evolution... ")

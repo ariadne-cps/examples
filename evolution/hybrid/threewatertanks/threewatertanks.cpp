@@ -24,6 +24,8 @@
 #include <cstdarg>
 #include "drawing/drawing_command_line_interface.hpp"
 #include "ariadne.hpp"
+#include "evolution/hybrid_graphics.hpp"
+#include "evolution/hybrid_bounded_constraint_set.hpp"
 #include "upper_tank1.hpp"
 #include "upper_tank2.hpp"
 #include "lower_tank3.hpp"
@@ -64,33 +66,33 @@ Int main(Int argc, const char* argv[])
     StringConstant rising2("rising2");
     StringConstant rising3("rising3");
 
-    HybridAutomaton tank1_automaton = getTank1();
-    HybridAutomaton tank2_automaton = getTank2();
-    HybridAutomaton tank3_automaton = getTank3();
-    HybridAutomaton valve1_automaton = getValve1();
-    HybridAutomaton valve2_automaton = getValve2();
-    HybridAutomaton valve3_automaton = getValve3();
-    HybridAutomaton controller1_automaton = getController1();
-    HybridAutomaton controller2_automaton = getController2();
-    HybridAutomaton controller3_automaton = getController3();
-    CompositeHybridAutomaton threewatertanks_system({tank1_automaton,tank2_automaton,tank3_automaton,
+    ContinuousTimeHybridAutomaton tank1_automaton = getTank1();
+    ContinuousTimeHybridAutomaton tank2_automaton = getTank2();
+    ContinuousTimeHybridAutomaton tank3_automaton = getTank3();
+    ContinuousTimeHybridAutomaton valve1_automaton = getValve1();
+    ContinuousTimeHybridAutomaton valve2_automaton = getValve2();
+    ContinuousTimeHybridAutomaton valve3_automaton = getValve3();
+    ContinuousTimeHybridAutomaton controller1_automaton = getController1();
+    ContinuousTimeHybridAutomaton controller2_automaton = getController2();
+    ContinuousTimeHybridAutomaton controller3_automaton = getController3();
+    CompositeContinuousTimeHybridAutomaton threewatertanks_system({tank1_automaton,tank2_automaton,tank3_automaton,
                                                      valve1_automaton,valve2_automaton,valve3_automaton,
                                                      controller1_automaton,controller2_automaton,controller3_automaton});
 
     LOGGING_PRINTLN(threewatertanks_system);
 
-    // Create a GeneralHybridEvolver object
-    GeneralHybridEvolver evolver(threewatertanks_system);
+    // Create a HybridContinuousTimeEvolver<ValidatedTag> object
+    HybridContinuousTimeEvolver<ValidatedTag> evolver(threewatertanks_system);
 
     // Set the evolution parameters
     evolver.configuration().set_maximum_enclosure_radius(3.05);
     evolver.configuration().set_maximum_step_size(0.1);
 
     // Declare the type to be used for the system evolution
-    typedef GeneralHybridEvolver::OrbitType OrbitType;
+    typedef HybridContinuousTimeEvolver<ValidatedTag>::OrbitType OrbitType;
 
     LOGGING_PRINTLN("Computing evolution... ");
-    HybridSet initial_set({valve1|opened1,valve2|opened2,valve3|opened3,controller1|rising1,controller2|rising2,controller3|rising3},
+    HybridBoundedConstraintSet initial_set(DiscreteLocation{valve1|opened1,valve2|opened2,valve3|opened3,controller1|rising1,controller2|rising2,controller3|rising3},
                           {height1==7,height2==7,height3==7});
     HybridTime evolution_time(35.0_x,15);
     OrbitType orbit = evolver.orbit(initial_set,evolution_time,Semantics::UPPER);

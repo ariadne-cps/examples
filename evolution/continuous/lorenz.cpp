@@ -37,15 +37,15 @@ int main(int argc, const char* argv[])
     RealConstant rho("rho",28), sigma("sigma",10), beta("beta",8/3_q);
     RealVariable x("x"), y("y"), z("z");
 
-    VectorField dynamics({dot(x)=sigma*(y-x), dot(y)=x*(rho-z)-y, dot(z)=x*y-beta*z});
+    OrdinaryDifferentialAlgebraicEquation dynamics({dot(x)=sigma*(y-x), dot(y)=x*(rho-z)-y, dot(z)=x*y-beta*z});
 
-    VectorFieldSimulator simulator(dynamics);
+    ContinuousTimeEvolver<ApproximateTag> simulator(dynamics);
     simulator.configuration().set_step_size(0.0078125);
 
     StepMaximumError max_err=1e-8;
     TaylorPicardIntegrator integrator(max_err);
 
-    VectorFieldEvolver evolver(dynamics,integrator);
+    ContinuousTimeEvolver<ValidatedTag> evolver(dynamics,integrator);
     evolver.configuration().set_maximum_enclosure_radius(1.0);
     evolver.configuration().set_maximum_step_size(0.25);
     evolver.configuration().set_maximum_spacial_error(1e-6);

@@ -56,7 +56,7 @@ void verify_buck() {
     StepMaximumError max_err=0.01;
     TaylorPicardIntegrator integrator(max_err);
 
-    GeneralHybridEvolver evolver(system);
+    HybridContinuousTimeEvolver<ValidatedTag> evolver(system);
     evolver.set_integrator(integrator);
     evolver.configuration().set_maximum_step_size(1);
 

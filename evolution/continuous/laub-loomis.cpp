@@ -36,7 +36,7 @@ int main(int argc, const char* argv[])
 
     RealVariable x1("x1"),x2("x2"),x3("x3"),x4("x4"),x5("x5"),x6("x6"),x7("x7");
 
-    VectorField dynamics({dot(x1)=1.4_dec*x3-0.9_dec*x1,
+    OrdinaryDifferentialAlgebraicEquation dynamics({dot(x1)=1.4_dec*x3-0.9_dec*x1,
                           dot(x2)=2.5_dec*x5-1.5_dec*x2,
                           dot(x3)=0.6_dec*x7-0.8_dec*x2*x3,
                           dot(x4)=2.0_dec-1.3_dec*x3*x4,
@@ -48,7 +48,7 @@ int main(int argc, const char* argv[])
     StepMaximumError max_err=1e-6;
     TaylorPicardIntegrator integrator(max_err);
 
-    VectorFieldEvolver evolver(dynamics,integrator);
+    ContinuousTimeEvolver<ValidatedTag> evolver(dynamics,integrator);
     evolver.configuration().set_maximum_enclosure_radius(1.0);
     evolver.configuration().set_maximum_step_size(0.02);
     evolver.configuration().set_maximum_spacial_error(1e-6);

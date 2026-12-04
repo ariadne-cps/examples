@@ -31,7 +31,7 @@
 
 namespace Ariadne {
 
-HybridAutomaton getCuttingDepth()
+ContinuousTimeHybridAutomaton getCuttingDepth()
 {
     /// Parameters
 	RealConstant kcut("kcut",1.78833087e-8_dec);
@@ -43,9 +43,9 @@ HybridAutomaton getCuttingDepth()
 
     /// Build the Hybrid System
 
-    /// Create a HybridAutomaton object
+    /// Create a ContinuousTimeHybridAutomaton object
 	StringVariable depth_mode("depth");
-	HybridAutomaton automaton(depth_mode.name());
+	ContinuousTimeHybridAutomaton automaton(depth_mode.name());
 
     /// Create the discrete states
 	DiscreteLocation ablating(depth_mode|"ablating");
@@ -64,9 +64,9 @@ HybridAutomaton getCuttingDepth()
 
     RealExpression z_der = kcut*(mu*p - lambda*(Tevap-T0));
 
-	automaton.new_mode(ablating,{dot(z)=z_der,dot(zi)=z_der});
-	automaton.new_mode(carbonization,{dot(z)=0,dot(zi)=0});
-	automaton.new_mode(idle,{dot(z)=0,dot(zi)=-lambda*zi});
+	automaton.new_mode(ablating,List<DottedRealAssignment>{dot(z)=z_der,dot(zi)=z_der});
+	automaton.new_mode(carbonization,List<DottedRealAssignment>{dot(z)=0,dot(zi)=0});
+	automaton.new_mode(idle,List<DottedRealAssignment>{dot(z)=0,dot(zi)=-lambda*zi});
 
 	/// Invariants
 	ContinuousPredicate always_false = Real(1) < 0;
