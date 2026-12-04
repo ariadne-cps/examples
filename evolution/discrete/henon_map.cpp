@@ -23,6 +23,7 @@
  */
 
 #include "ariadne.hpp"
+#include "reasoning/labelled_augmented_paving_value_drawing.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
@@ -71,7 +72,7 @@ int main(int argc, const char* argv[])
     LabelledAugmentedPaving chain_reach_set = analyser.outer_chain_reach(initial_set.euclidean_set(henon.state_space()));
 
     fig.clear();
-    fig << chain_reach_set;
+    PavingDrawing::draw(fig, chain_reach_set);
     fig.write("henon_map-chain_reach");
     return 0;
 }

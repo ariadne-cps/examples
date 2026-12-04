@@ -23,6 +23,7 @@
  */
 
 #include "ariadne.hpp"
+#include "reasoning/labelled_augmented_paving_value_drawing.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
@@ -96,8 +97,10 @@ int main(int argc, const char* argv[])
     LOGGING_PRINTLN_AT(1,"Done in " << sw.elapsed_seconds() << " seconds.");
     LOGGING_PRINTLN_VAR(safety.is_safe);
     g.clear();
-    g << fill_colour(lightgrey) << safety.safe_set
-      << fill_colour(orange) << safety.chain_reach_set;
+    g << fill_colour(lightgrey);
+    PavingDrawing::draw(g, safety.safe_set);
+    g << fill_colour(orange);
+    PavingDrawing::draw(g, safety.chain_reach_set);
     g.write("attractor_chain_reach");
     return 0;
 }
