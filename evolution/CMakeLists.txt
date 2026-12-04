@@ -10,6 +10,5 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 endif()
 
 add_subdirectory(continuous)
-add_subdirectory(discrete)
 add_subdirectory(hybrid)
 add_subdirectory(pdes)
