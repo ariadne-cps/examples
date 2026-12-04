@@ -78,7 +78,7 @@ void run_noisy_system(String name, const DottedRealAssignments& dynamics, const 
     OrdinaryDifferentialAlgebraicInclusion ivf(dynamics, inputs);
 
     double sw_threshold = 1e-8;
-    ThresholdSweeperDP sweeper(DoublePrecision(),sw_threshold);
+    ThresholdSweeper<FloatDP> sweeper(DoublePrecision(),sw_threshold);
 
     TaylorPicardIntegrator integrator(
             step_maximum_error=1e-3,
