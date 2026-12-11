@@ -38,7 +38,7 @@ inline ApproximateDouble score(ListSet<LabelledEnclosure> const& bbx) {
     return 1.0/std::pow(volume(bbx.bounding_box().euclidean_set()).get_d(),1.0/bbx.bounding_box().dimension());
 }
 
-void run_single(String name, OrdinaryDifferentialAlgebraicInclusion const& ivf, RealVariablesBox const& initial, Real evolution_time, ApproximateDouble step, const InputApproximation& reach, const InputApproximation& endpoint, const IntegratorBase& integrator) {
+void run_single(String name, OrdinaryDifferentialAlgebraicInclusion const& ivf, RealVariablesBox const& initial, Real evolution_time, ApproximateDouble step, const InputApproximation& reach, const InputApproximation& endpoint, const SingleFlowIntegratorBase& integrator) {
     LOGGING_SCOPE_CREATE;
     ContinuousTimeEvolver<ValidatedTag> evolver(ivf, integrator, reach, endpoint);
     evolver.configuration().set_maximum_step_size(step);
