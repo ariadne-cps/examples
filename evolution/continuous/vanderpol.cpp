@@ -44,8 +44,8 @@ int main(int argc, const char* argv[])
 
     StepMaximumError max_err=1e-6;
 
-    PreconditionedGradedTaylorSeriesIntegrator integrator(max_err);
-    integrator.set_preconditioning(TaylorSeriesPreconditioning::QR);
+    GradedTaylorSeriesIntegrator integrator(max_err);
+    integrator.set_affine_preconditioning(AffinePreconditioningStrategy::QR, ExactDouble(1e-6));
 
     ContinuousTimeEvolver<ValidatedTag> evolver(dynamics,integrator);
     evolver.configuration().set_maximum_enclosure_radius(1.0);
