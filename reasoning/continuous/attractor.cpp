@@ -61,7 +61,9 @@ int main(int argc, const char* argv[])
     g << orbit;
     g.write("attractor_simulation");
 
-    AffineIntegrator affine_integrator(2,1);
+    GradedTaylorSeriesIntegrator affine_integrator(0.001);
+    affine_integrator.set_minimum_spacial_order(1);
+    affine_integrator.set_maximum_spacial_order(1);
     LOGGING_PRINTLN("Evolving with affine integrator...");
     ContinuousTimeEvolver<ValidatedTag> affine_evolver(system,affine_integrator);
     affine_evolver.configuration().set_maximum_step_size(0.1);
