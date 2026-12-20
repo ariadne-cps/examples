@@ -57,7 +57,6 @@ int main(int argc, const char* argv[])
     //float LOCK_TOGRID_TIME = 2.0/frequency;
     //double LOCK_TOGRID_TIME = 0.25/frequency;
     //Int MAX_GRID_DEPTH = 7;
-    Bool ENABLE_SUBDIV=false;
 
     /// Build the Hybrid System
 
@@ -163,7 +162,6 @@ int main(int argc, const char* argv[])
     /// Set the evolution parameters
     evolver.configuration().set_maximum_enclosure_radius(MAX_ENCL_RADIUS);
     evolver.configuration().set_maximum_step_size(MAX_STEP_SIZE);
-    evolver.configuration().set_enable_subdivisions(ENABLE_SUBDIV);
     LOGGING_PRINTLN_VAR(evolver.configuration());
 
     // Declare the type to be used for the system evolution

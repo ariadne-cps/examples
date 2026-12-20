@@ -100,7 +100,6 @@ int main(int argc, const char* argv[])
     LOGGING_PRINTLN_VAR(evolver.configuration());
 
     evolver.configuration().set_enable_reconditioning(true);
-    evolver.configuration().set_enable_subdivisions(true);
 
 
     // Set colours for drawing

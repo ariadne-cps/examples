@@ -46,7 +46,7 @@ RealInterval T_range(24.5_dec, 25.5_dec);
 RealConstant Vs("Vs",12.0_dec);    // Input Voltage Vs [11.95, 12.05] V
 RealConstant Vref("Vref",5.0_dec); // Desired Output Voltage Vref 5V
 RealConstant Vo("Vo",5.0_dec);     // Actual Output Voltage Vo 5V ±
-RealConstant R("R",1.0_dec);       // Load Resistance R [0.95, 1.05]Ω
+RealConstant load_resistance("R",1.0_dec);       // Load Resistance R [0.95, 1.05]Ω
 RealConstant C("C",25.0_dec);      // Capacitor C [23.75, 26.25] uF
 RealConstant L("L",50.0_dec);      // Inductor L [47.5, 52.5] uH
 RealConstant T("T",25.0_dec);      // Switching Period T [24.5, 25.5] us
@@ -71,8 +71,8 @@ decltype(auto) make_buck_problem() {
     safe_set.adjoin(swtch|open,{V<=Vref+Verr});
     safe_set.adjoin(swtch|closed,{V<=Vref+Verr});
 
-    buck.new_mode(swtch|open, List<DottedRealAssignment>{dot(I)=-V/L, dot(V)=I/C-V/(R*C), dot(tau)=1});
-    buck.new_mode(swtch|closed, List<DottedRealAssignment>{dot(I)=(1-V)/L, dot(V)=I/C-V/(R*C), dot(tau)=1});
+    buck.new_mode(swtch|open, List<DottedRealAssignment>{dot(I)=-V/L, dot(V)=I/C-V/(load_resistance*C), dot(tau)=1});
+    buck.new_mode(swtch|closed, List<DottedRealAssignment>{dot(I)=(1-V)/L, dot(V)=I/C-V/(load_resistance*C), dot(tau)=1});
 
     buck.new_transition(swtch|closed,open_switch,swtch|open, next({I,V,tau})={I,V,Real(0)}, tau>=(1-D)*T, EventKind::URGENT);
     buck.new_transition(swtch|open,close_switch,swtch|closed, {next(I)=I,next(V)=V,next(tau)=0}, tau>=D*T, EventKind::URGENT);
