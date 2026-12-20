@@ -23,6 +23,7 @@
  */
 
 #include "ariadne.hpp"
+#include "reasoning/stl_orbit.hpp"
 #include "reasoning/labelled_augmented_paving_value_drawing.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
@@ -86,6 +87,11 @@ int main(int argc, const char* argv[])
     g.clear();
     g << nonlinear_evolver_orbit;
     g.write("attractor_evolution_nonlinear");
+
+    // Check finite-time safety and eventual entry into a neighbourhood of the positive equilibrium.
+    auto specification = G(predicate(sqr(x-2)+sqr(y-1)<=22) && predicate(x>=-1) && predicate(x<=4) && predicate(y>=-4) && predicate(y<=6), {0,50}) && F(predicate(sqr(x-1)+sqr(y-2)<=1), {0,50});
+    LOGGING_PRINTLN("STL satisfaction: " << satisfies(specification, nonlinear_evolver_orbit, Rational(0)));
+    LOGGING_PRINTLN("STL robustness: " << robustness(specification, nonlinear_evolver_orbit, Rational(0)));
 
     ContinuousReachabilityAnalyser analyser(nonlinear_evolver);
     analyser.configuration().set_transient_time(0.75_dec);

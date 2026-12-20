@@ -24,21 +24,23 @@
 
 #include "ariadne.hpp"
 #include "utility/stopwatch.hpp"
+#include <functional>
 
 namespace Ariadne {
 
 typedef Tuple<String,DottedRealAssignments,RealVariablesBox,RealVariablesBox,Real,double> SystemType;
 typedef Real ContinuousTimeType;
+using NoisyOrbitObserver = std::function<void(const Orbit<LabelledEnclosure>&)>;
 
 
-void run_noisy_system(String name, DottedRealAssignments const& dynamics, RealVariablesBox const& inputs, RealVariablesBox const& initial, ContinuousTimeType evolution_time, double step);
-void run_noisy_system(SystemType system);
+void run_noisy_system(String name, DottedRealAssignments const& dynamics, RealVariablesBox const& inputs, RealVariablesBox const& initial, ContinuousTimeType evolution_time, double step, const NoisyOrbitObserver& observer = {});
+void run_noisy_system(SystemType system, const NoisyOrbitObserver& observer = {});
 
 inline ApproximateDouble score(ListSet<LabelledEnclosure> const& bbx) {
     return 1.0/std::pow(volume(bbx.bounding_box().euclidean_set()).get_d(),1.0/bbx.bounding_box().dimension());
 }
 
-void run_single(String name, OrdinaryDifferentialAlgebraicInclusion const& ivf, RealVariablesBox const& initial, Real evolution_time, ApproximateDouble step, const InputApproximation& reach, const InputApproximation& endpoint, const SingleFlowIntegratorBase& integrator) {
+void run_single(String name, OrdinaryDifferentialAlgebraicInclusion const& ivf, RealVariablesBox const& initial, Real evolution_time, ApproximateDouble step, const InputApproximation& reach, const InputApproximation& endpoint, const SingleFlowIntegratorBase& integrator, const NoisyOrbitObserver& observer) {
     LOGGING_SCOPE_CREATE;
     ContinuousTimeEvolver<ValidatedTag> evolver(ivf, integrator, reach, endpoint);
     evolver.configuration().set_maximum_step_size(step);
@@ -50,6 +52,8 @@ void run_single(String name, OrdinaryDifferentialAlgebraicInclusion const& ivf, 
     sw.click();
 
     LOGGING_PRINTLN("Score: " << score(orbit.final()) << ", time: " << sw.elapsed_seconds() << " s");
+
+    if (observer) observer(orbit);
 
     LOGGING_PRINTLN("Plotting...");
     auto n = ivf.dimension();
@@ -73,7 +77,7 @@ void run_single(String name, OrdinaryDifferentialAlgebraicInclusion const& ivf, 
 }
 
 void run_noisy_system(String name, const DottedRealAssignments& dynamics, const RealVariablesBox& inputs,
-              const RealVariablesBox& initial, Real evolution_time, double step) {
+              const RealVariablesBox& initial, Real evolution_time, double step, const NoisyOrbitObserver& observer) {
 
     OrdinaryDifferentialAlgebraicInclusion ivf(dynamics, inputs);
 
@@ -90,15 +94,15 @@ void run_noisy_system(String name, const DottedRealAssignments& dynamics, const 
     // The new validated API selects reach and endpoint methods explicitly.
     // Run each former endpoint candidate separately; use a rigorous tube method.
     // Reconditioning now follows the validated evolver's enclosure policy.
-    run_single(name+"-zero",ivf,initial,evolution_time,step,ConstantApproximation(),ZeroApproximation(),integrator);
-    run_single(name+"-constant",ivf,initial,evolution_time,step,ConstantApproximation(),ConstantApproximation(),integrator);
-    run_single(name+"-affine",ivf,initial,evolution_time,step,ConstantApproximation(),AffineApproximation(),integrator);
-    run_single(name+"-sinusoidal",ivf,initial,evolution_time,step,ConstantApproximation(),SinusoidalApproximation(),integrator);
-    run_single(name+"-piecewise",ivf,initial,evolution_time,step,ConstantApproximation(),PiecewiseApproximation(),integrator);
+    run_single(name+"-zero",ivf,initial,evolution_time,step,ConstantApproximation(),ZeroApproximation(),integrator,observer);
+    run_single(name+"-constant",ivf,initial,evolution_time,step,ConstantApproximation(),ConstantApproximation(),integrator,observer);
+    run_single(name+"-affine",ivf,initial,evolution_time,step,ConstantApproximation(),AffineApproximation(),integrator,observer);
+    run_single(name+"-sinusoidal",ivf,initial,evolution_time,step,ConstantApproximation(),SinusoidalApproximation(),integrator,observer);
+    run_single(name+"-piecewise",ivf,initial,evolution_time,step,ConstantApproximation(),PiecewiseApproximation(),integrator,observer);
 }
 
-void run_noisy_system(SystemType system) {
-    run_noisy_system(std::get<0>(system),std::get<1>(system),std::get<2>(system),std::get<3>(system),std::get<4>(system),std::get<5>(system));
+void run_noisy_system(SystemType system, const NoisyOrbitObserver& observer) {
+    run_noisy_system(std::get<0>(system),std::get<1>(system),std::get<2>(system),std::get<3>(system),std::get<4>(system),std::get<5>(system),observer);
 }
 
 }

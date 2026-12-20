@@ -1,5 +1,5 @@
 /***************************************************************************
- *            chemical-reactor.cpp
+ *            pi-controller.cpp
  *
  *  Copyright  2008-18 Luca Geretti
  *
@@ -26,13 +26,16 @@
 #include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
-#include "chemical-reactor.hpp"
-#include "noisy-utilities.hpp"
+#include "../../../evolution/continuous/noisy/pi-controller.hpp"
+#include "noisy-stl-utilities.hpp"
 
 int main(int argc, const char* argv[])
 {
     if (not DrawingCommandLineInterface().acquire(argc, argv)) return -1;
 
-    run_noisy_system(CR());
+    RealVariable v("v");
+    // Check settling near the reference velocity without excessive overshoot.
+    auto specification = F(G(predicate(v>=19) && predicate(v<=21), {0,1}), {0,4}) && G(predicate(v<=22), {0,5});
+    run_noisy_stl_system(PI(), specification);
     return 0;
 }

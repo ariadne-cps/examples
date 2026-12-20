@@ -1,5 +1,5 @@
 /***************************************************************************
- *            dc-dc.cpp
+ *            harmonic-oscillator.cpp
  *
  *  Copyright  2008-18 Luca Geretti
  *
@@ -22,17 +22,16 @@
  *  along with Ariadne.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "ariadne.hpp"
-#include "drawing/drawing_command_line_interface.hpp"
+#include "../../../evolution/continuous/noisy/harmonic-oscillator.hpp"
+#include "noisy-stl-utilities.hpp"
 
 using namespace Ariadne;
-#include "dc-dc.hpp"
-#include "noisy-utilities.hpp"
 
-int main(int argc, const char* argv[])
+
+int main()
 {
-    if (not DrawingCommandLineInterface().acquire(argc, argv)) return -1;
-
-    run_noisy_system(DC());
-    return 0;
+    RealVariable x("x"), y("y");
+    // Check that disturbance-induced amplitude remains bounded.
+    auto specification = G(predicate(sqr(x)+sqr(y)<=1/25_q), {0,3});
+    run_noisy_stl_system(HO(), specification);
 }

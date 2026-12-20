@@ -1,5 +1,5 @@
 /***************************************************************************
- *            fitzhugh-nagumo.cpp
+ *            chemical-reactor.cpp
  *
  *  Copyright  2008-18 Luca Geretti
  *
@@ -22,13 +22,20 @@
  *  along with Ariadne.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "fitzhugh-nagumo.hpp"
-#include "noisy-utilities.hpp"
+#include "ariadne.hpp"
+#include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
+#include "../../../evolution/continuous/noisy/chemical-reactor.hpp"
+#include "noisy-stl-utilities.hpp"
 
-
-int main()
+int main(int argc, const char* argv[])
 {
-    run_noisy_system(FN());
+    if (not DrawingCommandLineInterface().acquire(argc, argv)) return -1;
+
+    RealVariable xA("xA"), xB("xB"), xC("xC");
+    // Check bounded reactant concentrations and eventual product formation.
+    auto specification = G(predicate(xA<=1) && predicate(xB<=1), {0,10}) && F(predicate(xC>=1/10_q), {0,10});
+    run_noisy_stl_system(CR(), specification);
+    return 0;
 }

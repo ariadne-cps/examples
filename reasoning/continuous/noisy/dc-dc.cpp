@@ -1,5 +1,5 @@
 /***************************************************************************
- *            pi-controller.cpp
+ *            dc-dc.cpp
  *
  *  Copyright  2008-18 Luca Geretti
  *
@@ -26,13 +26,16 @@
 #include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
-#include "pi-controller.hpp"
-#include "noisy-utilities.hpp"
+#include "../../../evolution/continuous/noisy/dc-dc.hpp"
+#include "noisy-stl-utilities.hpp"
 
 int main(int argc, const char* argv[])
 {
     if (not DrawingCommandLineInterface().acquire(argc, argv)) return -1;
 
-    run_noisy_system(PI());
+    RealVariable y("y");
+    // Check whether the output enters and stays within an illustrative band.
+    auto specification = F(G(predicate(y>=4) && predicate(y<=6), {0,1}), {0,4});
+    run_noisy_stl_system(DC(), specification);
     return 0;
 }

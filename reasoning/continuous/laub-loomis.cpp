@@ -23,6 +23,7 @@
  */
 
 #include "ariadne.hpp"
+#include "reasoning/stl_orbit.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
@@ -73,6 +74,11 @@ int main(int argc, const char* argv[])
     auto orbit = evolver.orbit(initial_set,evolution_time,Semantics::UPPER);
     sw.click();
     LOGGING_PRINTLN("Done in " << sw.elapsed_seconds() << " seconds.");
+
+    // Check whether the concentration crosses both illustrative oscillation thresholds.
+    auto specification = F(predicate(x5>=1), {0,10}) && F(predicate(x5<=1/2_q), {0,10});
+    LOGGING_PRINTLN("STL satisfaction: " << satisfies(specification, orbit, Rational(0)));
+    LOGGING_PRINTLN("STL robustness: " << robustness(specification, orbit, Rational(0)));
 
     LOGGING_PRINTLN("Plotting...")
     TimeVariable t;

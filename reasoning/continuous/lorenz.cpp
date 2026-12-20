@@ -1,7 +1,7 @@
 /***************************************************************************
- *            vanderpol.cpp
+ *            lorenz.cpp
  *
- *  Copyright  2017-20  Luca Geretti
+ *  Copyright  2017-23  Luca Geretti, Pieter Collins
  *
  ****************************************************************************/
 
@@ -24,6 +24,7 @@
 
 #include "utility/stopwatch.hpp"
 #include "ariadne.hpp"
+#include "reasoning/stl_orbit.hpp"
 #include "drawing/drawing_command_line_interface.hpp"
 
 using namespace Ariadne;
@@ -32,37 +33,34 @@ int main(int argc, const char* argv[])
 {
     if (not DrawingCommandLineInterface().acquire(argc, argv)) return -1;
 
-    LOGGING_PRINTLN("van der Pol oscillator");
+    LOGGING_PRINTLN("Lorenz system");
 
-    RealConstant mu("mu",1);
-    RealVariable x("x"), y("y");
+    RealConstant rho("rho",28), sigma("sigma",10), beta("beta",8/3_q);
+    RealVariable x("x"), y("y"), z("z");
 
-    OrdinaryDifferentialAlgebraicEquation dynamics({dot(x)=y, dot(y)= mu*y*(1-sqr(x))-x});
+    OrdinaryDifferentialAlgebraicEquation dynamics({dot(x)=sigma*(y-x), dot(y)=x*(rho-z)-y, dot(z)=x*y-beta*z});
 
     ContinuousTimeEvolver<ApproximateTag> simulator(dynamics);
-    simulator.configuration().set_step_size(0.02);
+    simulator.configuration().set_step_size(0.0078125);
 
-    StepMaximumError max_err=1e-6;
-
-    GradedTaylorSeriesIntegrator integrator(max_err);
-    integrator.set_affine_preconditioning(AffinePreconditioningStrategy::QR, ExactDouble(1e-6));
+    StepMaximumError max_err=1e-8;
+    TaylorPicardIntegrator integrator(max_err);
 
     ContinuousTimeEvolver<ValidatedTag> evolver(dynamics,integrator);
     evolver.configuration().set_maximum_enclosure_radius(1.0);
-    evolver.configuration().set_maximum_step_size(0.02);
+    evolver.configuration().set_maximum_step_size(0.25);
     evolver.configuration().set_maximum_spacial_error(1e-6);
     LOGGING_PRINTLN(evolver.configuration());
 
-    Real x0 = 1.40_dec;
-    Real y0 = 2.40_dec;
-    Real eps_x0 = 0.15_dec;
-    Real eps_y0 = 0.05_dec;
+    Real x0 = 1.0_dec;
+    Real y0 = 1.0_dec;
+    Real z0 = 1.0_dec;
+    Real eps = 0.0001_dec;
 
-    RealExpressionBoundedConstraintSet initial_set({x0-eps_x0<=x<=x0+eps_x0,y0-eps_y0<=y<=y0+eps_y0});
+    RealExpressionBoundedConstraintSet initial_set({x0-eps<=x<=x0+eps,y0-eps<=y<=y0+eps,z0-eps<=z<=z0+eps});
 
     LOGGING_PRINTLN("Initial set: " << initial_set);
-    Real evolution_time = 7;
-
+    Real evolution_time = 100;
     Stopwatch<Milliseconds> sw;
     LOGGING_PRINTLN("Computing simulation...");
     auto simulation = simulator.orbit(initial_set,evolution_time);
@@ -70,19 +68,26 @@ int main(int argc, const char* argv[])
     LOGGING_PRINTLN_AT(1,"Done in " << sw.elapsed_seconds() << " seconds.");
 
     LOGGING_PRINTLN("Plotting...");;
-    LabelledFigure fig(Axes2d(-2.5,x,2.5,-3.0,y,3.0));
+    Axes2d axes(-32.0,x,32.0,-32.0,y,32.0);
+    LabelledFigure fig=LabelledFigure(axes);
     fig.draw(simulation);
-    fig.write("vanderpol_simulation");
+    fig.write("lorenz_simulation");
 
     sw.restart();
     LOGGING_PRINTLN("Computing evolution... ");
+    evolution_time = 6;
     auto evolution = evolver.orbit(initial_set,evolution_time,Semantics::UPPER);
     sw.click();
     LOGGING_PRINTLN_AT(1,"Done in " << sw.elapsed_seconds() << " seconds.");
 
+    // Check finite-time confinement within a bounded region.
+    auto specification = G(predicate(sqr(x)+sqr(y)+sqr(z)<=3600), {0,6});
+    LOGGING_PRINTLN("STL satisfaction: " << satisfies(specification, evolution, Rational(0)));
+    LOGGING_PRINTLN("STL robustness: " << robustness(specification, evolution, Rational(0)));
+
     LOGGING_PRINTLN("Plotting...");
     fig.clear();
     fig.draw(evolution);
-    fig.write("vanderpol_evolution");
+    fig.write("lorenz_evolution");
     return 0;
 }

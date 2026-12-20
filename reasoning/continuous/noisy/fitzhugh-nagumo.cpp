@@ -1,5 +1,5 @@
 /***************************************************************************
- *            harmonic-oscillator.cpp
+ *            fitzhugh-nagumo.cpp
  *
  *  Copyright  2008-18 Luca Geretti
  *
@@ -22,13 +22,16 @@
  *  along with Ariadne.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "harmonic-oscillator.hpp"
-#include "noisy-utilities.hpp"
+#include "../../../evolution/continuous/noisy/fitzhugh-nagumo.hpp"
+#include "noisy-stl-utilities.hpp"
 
 using namespace Ariadne;
 
 
 int main()
 {
-    run_noisy_system(HO());
+    RealVariable x("x");
+    // Check whether excitation is followed by a return below the resting threshold.
+    auto specification = F(predicate(x>=1) && F(predicate(x<=0), {0,5}), {0,5});
+    run_noisy_stl_system(FN(), specification);
 }

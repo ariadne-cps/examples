@@ -8,16 +8,17 @@ C++ examples for the [Ariadne](https://github.com/ariadne-cps/ariadne) framework
 
 The 37 C++ programs are organized by the highest-level Ariadne module they use.
 
-The `evolution/` module contains 33 programs for simulation and evolution:
+The `evolution/` module contains 25 programs for simulation and evolution:
 
-- `continuous/`: continuous-time dynamical systems, including Lorenz, Laub–Loomis and Van der Pol.
+- `continuous/`: continuous-time dynamical systems and their noisy benchmark models.
 - `continuous/noisy/`: differential inclusion and uncertain-input benchmark models.
 - `hybrid/`: hybrid systems including bouncing balls, lasers, rectifiers and water tanks.
 - `pdes/`: acoustic first-order PDE and Dirichlet examples.
 
-The `reasoning/` module contains four programs using reachability analysis or safety verification:
+The `reasoning/` module contains 12 programs using reachability analysis, safety verification or Signal Temporal Logic (STL):
 
-- `continuous/`: attractor safety verification.
+- `continuous/`: attractor safety verification and STL monitoring of the attractor, Lorenz, Laub–Loomis and Van der Pol systems.
+- `continuous/noisy/`: STL monitoring of the DC-DC converter, PI controller, chemical reactor, harmonic oscillator and FitzHugh–Nagumo system.
 - `discrete/`: Hénon map chain-reachability.
 - `hybrid/`: heating chain-reachability and power converter safety verification.
 
